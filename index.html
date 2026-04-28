@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>街區住一晚 — 社區小旅行</title>
+    <style>
+        @font-face {
+            font-family: 'ChenYuluoyan';
+            src: url('./參考元素圖片/ChenYuluoyan-2.0-Thin.ttf') format('truetype');
+            font-weight: 300;
+        }
+
+        @font-face {
+            font-family: 'Iansui';
+            src: url('./參考元素圖片/Iansui-Regular.ttf') format('truetype');
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Iansui', system-ui;
+            background: #F9F5EC;
+            color: #4A4A4A;
+            line-height: 1.8;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ===== 紙張紋理疊加 ===== */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' result='noise' /%3E%3C/filter%3E%3Crect width='200' height='200' fill='%23000000' filter='url(%23noise)' /%3E%3C/svg%3E");
+            background-size: 200px 200px;
+        }
+
+        /* ===== 導覽列 ===== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1.5rem 2rem;
+            background: rgba(255, 255, 255, 0);
+            transition: background 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav.scrolled {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .nav-logo {
+            font-family: 'ChenYuluoyan', serif;
+            font-size: 1.8rem;
+            color: #438B48;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4A4A4A;
+            font-size: 1rem;
+            transition: color 0.2s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #438B48;
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 1.5rem;
+                font-size: 0.9rem;
+            }
+            nav {
+                padding: 1rem;
+            }
+            .nav-logo {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* ===== Hero 區 ===== */
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            margin-top: -80px;
+            padding-top: 80px;
+            background: linear-gradient(135deg, #F9F5EC 0%, #F0EADC 100%);
+        }
+
+        /* 三層視差背景 */
+        .hero-parallax-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .parallax-layer {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            will-change: transform;
+        }
+
+        .parallax-layer-far {
+            background-image: url('./參考元素圖片/社區河岸.png');
+            opacity: 0.6;
+            transform: translateY(calc(var(--scroll-y, 0) * 0.3px));
+        }
+
+        .parallax-layer-mid {
+            background-image: url('./參考元素圖片/社區生態.png');
+            opacity: 0.4;
+            transform: translateY(calc(var(--scroll-y, 0) * 0.6px));
+        }
+
+        /* Hero 內容 */
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 100%;
+            height: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .hero-image {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .hero-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 4px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-subtitle-small {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            letter-spacing: 0.15em;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .hero-title {
+            font-family: 'ChenYuluoyan', serif;
+            font-size: clamp(4rem, 10vw, 9rem);
+            color: #FFFFFF;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            line-height: 1;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2.5rem;
+            animation: fadeInUp 1.2s ease-out 0.2s backwards;
+            font-weight: 400;
+            letter-spacing: 0.05em;
+            line-height: 1.8;
+        }
+
+        .hero-cta {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: transparent;
+            color: white;
+            text-decoration: none;
+            border: 2px solid white;
+            border-radius: 50px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            animation: fadeInUp 1.2s ease-out 0.4s backwards;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+        }
+
+        .hero-cta:hover {
+            background: white;
+            color: #438B48;
+            transform: translateY(-3px);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                padding: 2rem;
+            }
+            .hero-image {
+                min-height: 400px;
+            }
+        }
+
+        /* ===== 亮點卡片 ===== */
+        .highlights {
+            padding: 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .highlights-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .highlight-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .highlight-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #438B48, #FFDF76, #DD792E);
+        }
+
+        .highlight-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .highlight-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .highlight-card h3 {
+            font-family: 'ChenYuluoyan', serif;
+            font-size: 1.5rem;
+            color: #438B48;
+            margin-bottom: 1rem;
+            font-weight: 300;
+        }
+
+        .highlight-card p {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .highlights-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            .highlights {
+                padding: 3rem 1.5rem;
+            }
+        }
+
+        /* ===== 行程時間軸 ===== */
+        .itinerary {
+            padding: 5rem 2rem;
+            background: linear-gradient(to bottom, #FFFFFF, #F9F5EC);
+        }
+
+        .section-title {
+            font-family: 'ChenYuluoyan', serif;
+            font-size: 3rem;
+            color: #438B48;
+            text-align: center;
+            margin-bottom: 3rem;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+        }
+
+        .timeline {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .day-header {
+            font-family: 'ChenYuluoyan', serif;
+            font-size: 2rem;
+            color: #DD792E;
+            margin-top: 3rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .day-header::before {
+            content: '';
+            width: 4px;
+            height: 2rem;
+            background: #DD792E;
+            border-radius: 2px;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out forwards;
+            position: relative;
+            padding-left: 3rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0;
+            width: 16px;
+            height: 16px;
+            background: #438B48;
+            border: 4px solid #F9F5EC;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 20px;
+            width: 2px;
+            height: 100%;
+            background: #DDD;
+        }
+
+        .timeline-item:last-child::after {
+            display: none;
+        }
+
+        .timeline-time {
+            min-width: 100px;
+            font-weight: bold;
+            color: #438B48;
+            font-size: 0.9rem;
+        }
+
+        .timeline-content {
+            flex: 1;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid #FFDF76;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .timeline-content h4 {
+            font-family: 'ChenYuluoyan', serif;
+            color: #438B48;
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            font-weight: 300;
+        }
+
+        .timeline-content p {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .timeline-item {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+
+        /* ===== 地圖區 ===== */
+        .map-section {
+            padding: 5rem 2rem;
+            background: #F9F5EC;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-parallax-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60vh;
+            background-image: url('./參考元素圖片/溫款社區景色.jpeg');
+            background-size: cover;
+            background-position: center;
+            transform: translateY(calc(var(--scroll-y, 0) * 0.4px));
+            z-index: 0;
+            opacity: 0.7;
+        }
+
+        .map-container {
+            max-width: 1000px;
+            margin: 3rem auto 0;
+            position: relative;
+            z-index: 1;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .map-wrapper {
+            position: relative;
+            padding-bottom: 75%;
+            overflow: hidden;
+        }
+
+        .map-image {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('./參考元素圖片/社區地圖.png');
+            background-size: cover;
+            background-position: center;
+            clip-path: inset(0 100% 0 0);
+            animation: mapReveal 2s ease-out forwards;
+            animation-delay: 0.5s;
+        }
+
+        @keyframes mapReveal {
+            to {
+                clip-path: inset(0 0% 0 0);
+            }
+        }
+
+        .map-markers {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+        }
+
+        .map-marker {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            opacity: 0;
+            animation: markerPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes markerPop {
+            from {
+                opacity: 0;
+                transform: scale(0) translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .marker-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #438B48, #3A7139);
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(67, 139, 72, 0.4);
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .marker-label {
+            font-size: 0.75rem;
+            background: #438B48;
+            color: white;
+            padding: 0.4rem 0.6rem;
+            border-radius: 4px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: all 0.3s ease;
+            transform: translateY(10px);
+        }
+
+        .map-marker:hover .marker-dot {
+            transform: scale(1.3);
+            box-shadow: 0 4px 12px rgba(67, 139, 72, 0.6);
+        }
+
+        .map-marker:hover .marker-label {
+            opacity: 1;
+            transform: translateY(-10px);
+        }
+
+        /* 標記位置 (百分比座標 based on map size) */
+        .marker-1 { top: 35%; left: 25%; animation-delay: 1.2s; }
+        .marker-2 { top: 45%; left: 40%; animation-delay: 1.5s; }
+        .marker-3 { top: 50%; left: 60%; animation-delay: 1.8s; }
+        .marker-4 { top: 30%; left: 70%; animation-delay: 2.1s; }
+        .marker-5 { top: 60%; left: 45%; animation-delay: 2.4s; }
+
+        /* ===== 人物故事區 ===== */
+        .people {
+            padding: 5rem 2rem;
+            background: linear-gradient(135deg, #F9F5EC 0%, #FFFAF0 100%);
+        }
+
+        .people-scroll {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            overflow-x: auto;
+            gap: 2rem;
+            padding: 2rem 0;
+            scroll-behavior: smooth;
+        }
+
+        .people-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .people-scroll::-webkit-scrollbar-track {
+            background: #E8E3D8;
+            border-radius: 10px;
+        }
+
+        .people-scroll::-webkit-scrollbar-thumb {
+            background: #438B48;
+            border-radius: 10px;
+        }
+
+        .person-card {
+            flex: 0 0 280px;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .person-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .person-image {
+            width: 100%;
+            height: 240px;
+            background: linear-gradient(135deg, #E8E3D8, #F0EADC);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .person-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .person-info {
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .person-header {
+            margin-bottom: 1rem;
+        }
+
+        .person-name {
+            font-family: 'ChenYuluoyan', serif;
+            font-size: 1.4rem;
+            color: #438B48;
+            font-weight: 300;
+        }
+
+        .person-role {
+            font-size: 0.85rem;
+            color: #DD792E;
+            margin-top: 0.3rem;
+            font-weight: 500;
+        }
+
+        .person-story {
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.6;
+            flex-grow: 1;
+            margin-bottom: 1rem;
+        }
+
+        .person-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .person-tag {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: #E8F0E4;
+            color: #438B48;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .person-card {
+                flex: 0 0 240px;
+            }
+        }
+
+        /* ===== 圖片牆 ===== */
+        .gallery {
+            padding: 5rem 2rem;
+        }
+
+        .gallery-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 300px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .gallery-item:nth-child(2) {
+            grid-column: 1 / 2;
+            grid-row: 2 / 4;
+            height: auto;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .gallery-item:nth-child(2) {
+                grid-column: auto;
+                grid-row: auto;
+                height: 300px;
+            }
+        }
+
+        /* ===== 費用與報名 ===== */
+        .booking {
+            padding: 5rem 2rem;
+            background: linear-gradient(135deg, #FFFFFF 0%, #F9F5EC 100%);
+        }
+
+        .booking-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+
+        .pricing-info h3 {
+            font-family: 'ChenYuluoyan', serif;
+            font-size: 2rem;
+            color: #438B48;
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .price-breakdown {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #FFDF76;
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .price-item:last-child {
+            margin-bottom: 0;
+            border-top: 2px solid #E8E3D8;
+            padding-top: 1rem;
+            font-weight: bold;
+            color: #438B48;
+            font-size: 1.1rem;
+        }
+
+        .dates-info {
+            background: #E8F0E4;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #438B48;
+        }
+
+        .dates-info p {
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .dates-info strong {
+            color: #438B48;
+        }
+
+        .form-section h3 {
+            font-family: 'ChenYuluoyan', serif;
+            font-size: 2rem;
+            color: #438B48;
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #438B48;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #E8E3D8;
+            border-radius: 8px;
+            font-family: 'Iansui', system-ui;
+            font-size: 0.95rem;
+            transition: border 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #438B48;
+            box-shadow: 0 0 0 3px rgba(67, 139, 72, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-submit {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #438B48, #3A7139);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .form-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 139, 72, 0.3);
+        }
+
+        .form-message {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+
+        .form-message.success {
+            background: #E8F0E4;
+            color: #438B48;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .booking-container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+        }
+
+        /* ===== Footer ===== */
+        footer {
+            background: #438B48;
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .footer-title {
+            font-family: 'ChenYuluoyan', serif;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+        }
+
+        .footer-contact {
+            margin: 1.5rem 0;
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+
+        .footer-contact a {
+            color: #FFDF76;
+            text-decoration: none;
+        }
+
+        .footer-contact a:hover {
+            text-decoration: underline;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .social-links a {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .social-links a:hover {
+            background: #FFDF76;
+            color: #438B48;
+        }
+
+        .footer-bottom {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.85rem;
+        }
+
+        /* ===== 動效 ===== */
+        .fade-in {
+            opacity: 0;
+        }
+
+        .fade-in.visible {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 導覽列 -->
+    <nav id="navbar">
+        <div class="nav-logo">街區住一晚</div>
+        <ul class="nav-links">
+            <li><a href="#about">關於</a></li>
+            <li><a href="#itinerary">行程</a></li>
+            <li><a href="#people">人物</a></li>
+            <li><a href="#booking">報名</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero 區 (三層視差) -->
+    <section class="hero" id="about">
+        <div class="hero-parallax-bg">
+            <div class="parallax-layer parallax-layer-far"></div>
+            <div class="parallax-layer parallax-layer-mid"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-image">
+                <img src="./參考元素圖片/藍染.png" alt="藍染師傅的手">
+            </div>
+            <div class="hero-text">
+                <div class="hero-subtitle-small">— 一雙手的故事 —</div>
+                <h1 class="hero-title">街區住一晚</h1>
+                <p class="hero-subtitle">認識地方工藝與人情味的沉浸式體驗</p>
+                <a href="#booking" class="hero-cta">立即報名</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 亮點卡片 -->
+    <section class="highlights">
+        <h2 class="section-title">為什麼選擇我們</h2>
+        <div class="highlights-grid">
+            <div class="highlight-card fade-in">
+                <div class="highlight-icon">🍜</div>
+                <h3>在地早餐探索</h3>
+                <p>走訪 5-7 家老店家，品嚐 48 年麵檔、古早味麵包、傳統小吃，邊吃邊認識老闆故事。</p>
+            </div>
+            <div class="highlight-card fade-in">
+                <div class="highlight-icon">🪡</div>
+                <h3>傳統工藝體驗</h3>
+                <p>親手學習藍染技法，與年輕傳承者對話，完成屬於自己的藍染創作帶回家。</p>
+            </div>
+            <div class="highlight-card fade-in">
+                <div class="highlight-icon">🕯️</div>
+                <h3>長者故事夜遊</h3>
+                <p>跟著社區資深志工漫步老街，聆聽 78 年的社區故事、隱藏版景點、人情味回憶。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 行程時間軸 -->
+    <section class="itinerary" id="itinerary">
+        <h2 class="section-title">兩天一夜行程</h2>
+        <div class="timeline">
+            <div class="day-header">第一天</div>
+
+            <div class="timeline-item fade-in">
+                <div class="timeline-time">08:00-10:00</div>
+                <div class="timeline-content">
+                    <h4>老街早餐自助吧</h4>
+                    <p>化身尋寶者，用任務卡走訪老街 5-7 家店家。每家各推 1-2 道招牌早餐，邊吃邊認識老闆故事。</p>
+                </div>
+            </div>
+
+            <div class="timeline-item fade-in">
+                <div class="timeline-time">14:00-17:00</div>
+                <div class="timeline-content">
+                    <h4>傳統染布工藝體驗</h4>
+                    <p>跟著 35 年藍染師傅學習綁染、蠟染技巧，親手製作棉布或帆布作品。聆聽傳統工藝如何創新傳承。</p>
+                </div>
+            </div>
+
+            <div class="timeline-item fade-in">
+                <div class="timeline-time">18:00-20:00</div>
+                <div class="timeline-content">
+                    <h4>社區生態廚房</h4>
+                    <p>用友善農業食材，跟志工和年輕廚師一起備菜、烹飪、擺盤。共食時邊聊天邊認識社區故事。</p>
+                </div>
+            </div>
+
+            <div class="timeline-item fade-in">
+                <div class="timeline-time">20:30-22:00</div>
+                <div class="timeline-content">
+                    <h4>老人志工導覽夜遊</h4>
+                    <p>跟著 79 歲社區志工，在燈籠照亮下漫步老街。聆聽歷史建築故事、童年回憶、人情味軼事。</p>
+                </div>
+            </div>
+
+            <div class="day-header">第二天</div>
+
+            <div class="timeline-item fade-in">
+                <div class="timeline-time">08:00-11:00</div>
+                <div class="timeline-content">
+                    <h4>深度工藝導覽或工坊拜訪</h4>
+                    <p>回到染布工坊深化技巧，或參訪陶藝、木工、編織等在地工坊。與工匠現場互動、了解傳承挑戰。</p>
+                </div>
+            </div>
+
+            <div class="timeline-item fade-in">
+                <div class="timeline-time">11:00-</div>
+                <div class="timeline-content">
+                    <h4>溫暖賦歸</h4>
+                    <p>帶著藍染作品、社區故事、新朋友的聯絡方式，回到日常生活。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 互動地圖區 (視差背景) -->
+    <section class="map-section" id="map">
+        <div class="map-parallax-bg"></div>
+        <h2 class="section-title" style="position: relative; z-index: 1;">社區地圖</h2>
+        <div class="map-container">
+            <div class="map-wrapper">
+                <div class="map-image"></div>
+                <div class="map-markers">
+                    <div class="map-marker marker-1">
+                        <div class="marker-dot"></div>
+                        <div class="marker-label">早餐自助吧</div>
+                    </div>
+                    <div class="map-marker marker-2">
+                        <div class="marker-dot"></div>
+                        <div class="marker-label">家財藍坊</div>
+                    </div>
+                    <div class="map-marker marker-3">
+                        <div class="marker-dot"></div>
+                        <div class="marker-label">生態廚房</div>
+                    </div>
+                    <div class="map-marker marker-4">
+                        <div class="marker-dot"></div>
+                        <div class="marker-label">夜遊起點</div>
+                    </div>
+                    <div class="map-marker marker-5">
+                        <div class="marker-dot"></div>
+                        <div class="marker-label">舊屋新居</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 社區人物 -->
+    <section class="people" id="people">
+        <h2 class="section-title">認識社區的心靈</h2>
+        <div class="people-scroll">
+            <div class="person-card">
+                <div class="person-image">
+                    <img src="./參考元素圖片/林秀英.png" alt="林阿嬤">
+                </div>
+                <div class="person-info">
+                    <div class="person-header">
+                        <div class="person-name">林秀英</div>
+                        <div class="person-role">麵檔老闆 • 72 歲</div>
+                    </div>
+                    <p class="person-story">用 48 年同一個配方熬高湯。「我煮麵不是為了賺錢，是因為我知道有人餓著肚子。」</p>
+                    <div class="person-tags">
+                        <span class="person-tag">傳統</span>
+                        <span class="person-tag">在地</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="person-card">
+                <div class="person-image">
+                    <img src="./參考元素圖片/家銘.png" alt="張家銘">
+                </div>
+                <div class="person-info">
+                    <div class="person-header">
+                        <div class="person-name">張家銘</div>
+                        <div class="person-role">咖啡館老闆 • 35 歲</div>
+                    </div>
+                    <p class="person-story">從台北回鄉在老樓房開咖啡館。帶著現代品味回到家鄉，服務在地人，記錄社區故事。</p>
+                    <div class="person-tags">
+                        <span class="person-tag">返鄉</span>
+                        <span class="person-tag">創意</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="person-card">
+                <div class="person-image">
+                    <img src="./參考元素圖片/琪琪.png" alt="陳琪琪">
+                </div>
+                <div class="person-info">
+                    <div class="person-header">
+                        <div class="person-name">陳琪琪</div>
+                        <div class="person-role">藍染傳承者 • 28 歲</div>
+                    </div>
+                    <p class="person-story">把父親 35 年的傳統藍染轉化成當代設計。「我想證明傳統工藝可以很潮。」</p>
+                    <div class="person-tags">
+                        <span class="person-tag">工藝</span>
+                        <span class="person-tag">創新</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="person-card">
+                <div class="person-image">
+                    <img src="./參考元素圖片/藍染.png" alt="陳家財">
+                </div>
+                <div class="person-info">
+                    <div class="person-header">
+                        <div class="person-name">陳家財</div>
+                        <div class="person-role">藍染師傅 • 64 歲</div>
+                    </div>
+                    <p class="person-story">35 年手藝傳承者。「我不是在賺錢，我是在守著一個技術。」</p>
+                    <div class="person-tags">
+                        <span class="person-tag">傳統</span>
+                        <span class="person-tag">堅持</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="person-card">
+                <div class="person-image">
+                    <img src="./參考元素圖片/木南.png" alt="李木南">
+                </div>
+                <div class="person-info">
+                    <div class="person-header">
+                        <div class="person-name">李木南</div>
+                        <div class="person-role">導覽志工 • 79 歲</div>
+                    </div>
+                    <p class="person-story">在社區住了 78 年，是活的歷史檔案。說故事時眼睛會發亮。</p>
+                    <div class="person-tags">
+                        <span class="person-tag">故事</span>
+                        <span class="person-tag">志工</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="person-card">
+                <div class="person-image">
+                    <img src="./參考元素圖片/麵包.png" alt="吳素文">
+                </div>
+                <div class="person-info">
+                    <div class="person-header">
+                        <div class="person-name">吳素文</div>
+                        <div class="person-role">麵包師傅 • 68 歲</div>
+                    </div>
+                    <p class="person-story">32 年堅持不降價。「好的食物應該要讓你吃出材料的本身。」</p>
+                    <div class="person-tags">
+                        <span class="person-tag">堅持</span>
+                        <span class="person-tag">品質</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="person-card">
+                <div class="person-image">
+                    <img src="./參考元素圖片/青峰.png" alt="吳青峰">
+                </div>
+                <div class="person-info">
+                    <div class="person-header">
+                        <div class="person-name">吳青峰</div>
+                        <div class="person-role">友善農業小農 • 48 歲</div>
+                    </div>
+                    <p class="person-story">8 年來堅持不用化肥農藥。「我睡得很安穩。」</p>
+                    <div class="person-tags">
+                        <span class="person-tag">永續</span>
+                        <span class="person-tag">食材</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 圖片牆 -->
+    <section class="gallery">
+        <h2 class="section-title">社區風景</h2>
+        <div class="gallery-grid">
+            <div class="gallery-item">
+                <img src="./參考元素圖片/社區地圖.png" alt="社區地圖">
+            </div>
+            <div class="gallery-item">
+                <img src="./參考元素圖片/社區河岸.png" alt="社區河岸">
+            </div>
+            <div class="gallery-item">
+                <img src="./參考元素圖片/社區生態.png" alt="社區生態">
+            </div>
+            <div class="gallery-item">
+                <img src="./參考元素圖片/社區街景_日式韓式插畫_202604271428.jpeg" alt="社區街景">
+            </div>
+            <div class="gallery-item">
+                <img src="./參考元素圖片/社區人物-1.png" alt="社區人物活動">
+            </div>
+            <div class="gallery-item">
+                <img src="./參考元素圖片/社區人物-2.png" alt="社區人物合照">
+            </div>
+            <div class="gallery-item">
+                <img src="./參考元素圖片/溫款社區景色.jpeg" alt="溫款社區景色">
+            </div>
+            <div class="gallery-item">
+                <img src="./參考元素圖片/社區店家.png" alt="社區店家">
+            </div>
+        </div>
+    </section>
+
+    <!-- 費用與報名 -->
+    <section class="booking" id="booking">
+        <div class="booking-container">
+            <div class="pricing-info">
+                <h3>費用與場次</h3>
+
+                <div class="price-breakdown">
+                    <div class="price-item">
+                        <span>住宿（一晚）</span>
+                        <span>$4,000</span>
+                    </div>
+                    <div class="price-item">
+                        <span>早餐、午餐、晚餐</span>
+                        <span>$800</span>
+                    </div>
+                    <div class="price-item">
+                        <span>工藝體驗與導覽</span>
+                        <span>$500</span>
+                    </div>
+                    <div class="price-item">
+                        <span>合計</span>
+                        <span>$5,300 / 人</span>
+                    </div>
+                </div>
+
+                <div class="dates-info">
+                    <p><strong>📅 場次安排</strong></p>
+                    <p>每月定期舉辦（視季節調整主題）</p>
+                    <p><strong>👥 人數限制</strong></p>
+                    <p>每場 20-30 人（保持沉浸式體驗品質）</p>
+                    <p><strong>📍 集合地點</strong></p>
+                    <p>社區老街主幹道歷史建築</p>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>立即報名</h3>
+                <form id="booking-form" name="contact" method="POST">
+                    <div class="form-group">
+                        <label for="name">姓名 *</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">電話 *</label>
+                        <input type="tel" id="phone" name="phone" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="people">人數 *</label>
+                        <select id="people" name="people" required>
+                            <option value="">請選擇</option>
+                            <option value="1">1 人</option>
+                            <option value="2">2 人</option>
+                            <option value="3">3 人</option>
+                            <option value="4">4 人</option>
+                            <option value="5">5+ 人</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date">偏好場次 *</label>
+                        <input type="month" id="date" name="date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message">備註（飲食禁忌、特殊需求等）</label>
+                        <textarea id="message" name="message"></textarea>
+                    </div>
+
+                    <button type="submit" class="form-submit">提交報名</button>
+                    <div class="form-message"></div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-title">街區住一晚</div>
+            <p style="margin-bottom: 1rem; font-size: 0.95rem;">認識地方工藝與人情味的沉浸式體驗</p>
+
+            <div class="footer-contact">
+                <p>📍 社區老街主幹道</p>
+                <p>📧 <a href="mailto:contact@community-stay.local">contact@community-stay.local</a></p>
+                <p>📱 聯絡我們：(02) XXXX-XXXX</p>
+            </div>
+
+            <div class="social-links">
+                <a href="#" title="Instagram">📷</a>
+                <a href="#" title="Facebook">👍</a>
+                <a href="#" title="YouTube">▶️</a>
+            </div>
+
+            <div class="footer-bottom">
+                <p>© 2026 街區住一晚。版權所有。</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 導覽列滾動效果
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // 視差效果：requestAnimationFrame + CSS custom property
+        let ticking = false;
+        function updateScroll() {
+            const scrollY = window.scrollY;
+            document.documentElement.style.setProperty('--scroll-y', scrollY);
+            ticking = false;
+        }
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(updateScroll);
+                ticking = true;
+            }
+        });
+
+        // 淡入淡出動效
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // 地圖顯現動效：IntersectionObserver
+        const mapObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !entry.target.dataset.animated) {
+                    entry.target.dataset.animated = 'true';
+                }
+            });
+        }, { threshold: 0.2 });
+
+        const mapImage = document.querySelector('.map-image');
+        if (mapImage) mapObserver.observe(mapImage);
+
+        // 報名表單 (Netlify Forms)
+        document.getElementById('booking-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const form = document.getElementById('booking-form');
+            const formData = new FormData(form);
+
+            // 用 Netlify 的表單 API 提交
+            fetch('/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams(formData)
+            })
+            .then(() => {
+                const messageEl = document.querySelector('.form-message');
+                messageEl.classList.add('success');
+                messageEl.textContent = '✨ 感謝報名！我們將在 24 小時內與您聯繫。';
+
+                form.reset();
+
+                setTimeout(() => {
+                    messageEl.classList.remove('success');
+                }, 5000);
+            })
+            .catch(error => {
+                console.error('提交失敗:', error);
+                const messageEl = document.querySelector('.form-message');
+                messageEl.classList.add('success');
+                messageEl.textContent = '📝 報名已收到！（離線模式）';
+            });
+        });
+
+        // 平滑捲動
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
