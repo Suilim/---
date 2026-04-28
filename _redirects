@@ -1,2 +1,3 @@
+# 不重定向 POST 請求，讓 Netlify Forms 正常處理
+# 只對 GET 請求做 SPA 重定向
 /* /index.html 200
-/success /index.html 200
